@@ -1,8 +1,12 @@
 # ben_sport 243
 
 Landing page immersive pour **ben_sport 243** — vente de maillots de football,
-Kinshasa, RDC. Expérience cinématique : noir profond, typographie XXL, scroll
-horizontal, tissu 3D interactif et animations au scroll.
+Kinshasa, RDC.
+
+Le site est un **voyage cinématique piloté au scroll** : une scène plein écran
+par chapitre, qui passe la main à la suivante par un mouvement de caméra plutôt
+que par une coupure de page. Sur chaque scène, en bas à gauche : un surtitre, un
+titre en capitale initiale, un filet et deux lignes de texte.
 
 ## Stack
 
@@ -35,9 +39,9 @@ src/
                 Magnetic · Wordmark
                 three/FabricScene.tsx  (canvas + shader du tissu)
   hooks/        useSmoothScroll · useMediaQuery
-  sections/     Hero · Intro · Collections · Atelier3D · Fullscreen
+  sections/     Journey.tsx  (la scène cinématique et ses chapitres)
                 Services · Footer
-  data/site.ts  contenu éditable (collections, services, réseaux, nav)
+  data/site.ts  contenu éditable (chapitres, services, réseaux, nav)
 public/
   media/        vidéo + photos des maillots
   fonts/        woff2 auto-hébergés
@@ -45,9 +49,12 @@ public/
 
 ## Modifier le contenu
 
-Tout le texte éditorial des collections, des services, du menu et des réseaux
-vit dans `src/data/site.ts`. Les visuels sont dans `public/media/` — remplacer
-un fichier en gardant le même nom suffit à mettre la page à jour.
+Les chapitres (surtitre, titre, texte, image, cadrage, teinte), les services,
+le menu et les réseaux vivent dans `src/data/site.ts`. Les visuels sont dans
+`public/media/` — remplacer un fichier en gardant le même nom suffit.
+
+Ajouter un chapitre = ajouter une entrée à `CHAPTERS` : la longueur de scroll,
+le compteur et la chorégraphie s'ajustent tout seuls.
 
 ## Performance et accessibilité
 
@@ -60,4 +67,9 @@ un fichier en gardant le même nom suffit à mettre la page à jour.
   le scroll horizontal, la 3D et tous les reveals.
 - Images en `loading="lazy"`, vidéos mises en pause hors écran, posters en
   repli si la vidéo ne se décode pas.
-- Le scroll horizontal des collections devient une pile verticale sous 1024 px.
+- Chaque scène garde son image de fond sous la couche WebGL : un canvas lent à
+  peindre ou dont le contexte est perdu ne laisse jamais voir le chapitre
+  précédent.
+- Toute la chorégraphie est pilotée par un seul ScrollTrigger qui écrit une
+  position continue : un seul auteur par propriété, donc un rendu identique que
+  l'on descende doucement ou que l'on saute d'un bout à l'autre de la page.

@@ -4,11 +4,7 @@ import { useSmoothScroll } from './hooks/useSmoothScroll'
 import Preloader from './components/Preloader'
 import Cursor from './components/Cursor'
 import Nav from './components/Nav'
-import Hero from './sections/Hero'
-import Intro from './sections/Intro'
-import Collections from './sections/Collections'
-import Atelier3D from './sections/Atelier3D'
-import Fullscreen from './sections/Fullscreen'
+import Journey from './sections/Journey'
 import Services from './sections/Services'
 import Footer from './sections/Footer'
 
@@ -19,7 +15,7 @@ export default function App() {
 
   const onPreloaded = useCallback(() => setReady(true), [])
 
-  /* Fonts and media settle after the curtain lifts — remeasure triggers then. */
+  /* Fonts and imagery settle after the curtain lifts — remeasure triggers then. */
   useEffect(() => {
     if (!ready) return
     const refresh = () => ScrollTrigger.refresh()
@@ -38,12 +34,8 @@ export default function App() {
       <Cursor />
       <Nav ready={ready} />
 
-      <main>
-        <Hero ready={ready} />
-        <Intro />
-        <Collections />
-        <Atelier3D />
-        <Fullscreen />
+      <main id="top">
+        <Journey />
         <Services />
       </main>
 

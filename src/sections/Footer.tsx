@@ -57,11 +57,11 @@ export default function Footer() {
       <div className="edge">
         <div className="grid gap-14 pt-14 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-5">
-            <p className="eyebrow">(06) — Contact</p>
+            <p className="eyebrow">07 — Contact</p>
             <RevealText
               as="p"
               text={`Une pièce\nen tête ?\nÉcrivez-nous.`}
-              className="display mt-6 text-[11vw] text-bone md:text-[3.2vw]"
+              className="display-xl mt-6 text-[9vw] text-bone md:text-[2.9vw]"
               stagger={0.1}
             />
             <div className="mt-8">
