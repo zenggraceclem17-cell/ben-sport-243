@@ -1,0 +1,57 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.4rem, 3vw, 2.6rem) var(--edge);
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.85s var(--ease);
+}
+
+.lift {
+  clip-path: inset(0 0 100% 0);
+}
+
+.mark {
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.03em;
+}
+
+.mark span {
+  margin-left: 0.4em;
+  font-weight: 500;
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  opacity: 0.55;
+}
+
+.foot {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1.5rem, 5vw, 4rem);
+}
+
+.rail {
+  flex: 1;
+  height: 1px;
+  background: rgba(242, 240, 236, 0.16);
+  display: block;
+}
+
+.fill {
+  display: block;
+  height: 1px;
+  background: var(--bone);
+  transform-origin: left center;
+}
+
+.pct {
+  font-family: var(--serif);
+  font-size: clamp(3rem, 9vw, 7rem);
+  line-height: 0.8;
+  font-variant-numeric: tabular-nums;
+}

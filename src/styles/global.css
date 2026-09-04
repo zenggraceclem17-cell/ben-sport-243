@@ -1,0 +1,153 @@
+/* Vanilla CSS — no framework, per the brief. */
+
+:root {
+  --ink: #0a0b0d;
+  --ink-soft: #101216;
+  --bone: #f2f0ec;
+  --ash: rgba(242, 240, 236, 0.66);
+  --ash-dim: rgba(242, 240, 236, 0.34);
+  --brass: #c8a253;
+  --cold: #3f6fd8;
+
+  --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --sans: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  --edge: clamp(1.5rem, 5vw, 5rem);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--sans);
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+}
+
+::selection {
+  background: var(--bone);
+  color: var(--ink);
+}
+
+canvas {
+  display: block;
+  touch-action: pan-y;
+}
+
+/* The canvas is fixed; the tall track below it is what actually scrolls. */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.stage::after {
+  /* Vignette — the only screen-space effect, and it costs nothing. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(118% 88% at 50% 46%, transparent 38%, rgba(6, 7, 9, 0.82) 100%);
+}
+
+.track {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.masthead {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: clamp(1.1rem, 2.4vw, 1.9rem) var(--edge);
+  mix-blend-mode: difference;
+}
+
+.wordmark {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: -0.03em;
+}
+
+.wordmark span {
+  opacity: 0.55;
+  margin-left: 0.35em;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  font-size: 0.62rem;
+}
+
+.masthead-meta {
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+
+/* Static presentation when motion is not welcome */
+.reduced-list {
+  position: relative;
+  z-index: 2;
+  padding: 12vh var(--edge);
+  display: grid;
+  gap: 8vh;
+  background: var(--ink);
+}
+
+.reduced-list h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  margin: 0 0 1rem;
+}
+
+.reduced-list p {
+  margin: 0.25rem 0;
+  color: var(--ash);
+  max-width: 46ch;
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

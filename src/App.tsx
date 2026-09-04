@@ -1,45 +1,103 @@
-import { useCallback, useEffect, useState } from 'react'
-import { ScrollTrigger } from './animations/gsap'
-import { useSmoothScroll } from './hooks/useSmoothScroll'
-import Preloader from './components/Preloader'
-import Cursor from './components/Cursor'
-import Nav from './components/Nav'
-import Journey from './sections/Journey'
-import Services from './sections/Services'
-import Footer from './sections/Footer'
+import { useCallback, useMemo, useState } from 'react'
+import { Canvas } from '@react-three/fiber'
+import { SCENES, sceneAt } from './config/journey'
+import { useJourney, journey } from './hooks/useJourney'
+import { hasWebGL } from './three/hasWebGL'
+import CameraRig from './three/CameraRig'
+import Overlay from './components/Overlay'
+import Loader from './components/Loader'
+import NoWebGL from './components/NoWebGL'
 
 export default function App() {
-  const [ready, setReady] = useState(false)
+  const { trackRef, heightVh } = useJourney()
+  const [progress, setProgress] = useState(0)
+  const [firstFrame, setFirstFrame] = useState(false)
+  const [lifted, setLifted] = useState(false)
 
-  useSmoothScroll(true)
+  const webgl = useMemo(() => hasWebGL(), [])
+  const reduced = journey.reduced
 
-  const onPreloaded = useCallback(() => setReady(true), [])
+  const onProgress = useCallback((p: number) => setProgress(p), [])
+  const onCreated = useCallback(() => setFirstFrame(true), [])
 
-  /* Fonts and imagery settle after the curtain lifts — remeasure triggers then. */
-  useEffect(() => {
-    if (!ready) return
-    const refresh = () => ScrollTrigger.refresh()
-    const t = window.setTimeout(refresh, 350)
-    window.addEventListener('load', refresh)
-    document.fonts?.ready.then(refresh).catch(() => {})
-    return () => {
-      window.clearTimeout(t)
-      window.removeEventListener('load', refresh)
-    }
-  }, [ready])
+  // Only the scenes near the camera stay mounted; the rest unload once the
+  // camera has left them behind, never before.
+  const live = SCENES.filter(
+    (s) => progress >= s.range[0] - 0.09 && progress <= s.range[1] + 0.09,
+  )
+  const { scene: current } = sceneAt(progress)
+
+  if (!webgl) {
+    return (
+      <>
+        <Masthead />
+        <NoWebGL note="Rendu 3D indisponible sur cet appareil — voici le voyage en texte." />
+      </>
+    )
+  }
+
+  if (reduced) {
+    return (
+      <>
+        <Masthead />
+        <NoWebGL note="Mouvement réduit — le voyage est présenté en chapitres fixes." />
+      </>
+    )
+  }
 
   return (
     <>
-      <Preloader onDone={onPreloaded} />
-      <Cursor />
-      <Nav ready={ready} />
+      <Loader done={firstFrame} onHidden={() => setLifted(true)} />
+      <Masthead />
 
-      <main id="top">
-        <Journey />
-        <Services />
-      </main>
+      <div className="stage">
+        <Canvas
+          dpr={[1, 2]}
+          gl={{ antialias: true, powerPreference: 'high-performance' }}
+          camera={{ position: [0, 92, 130], fov: SCENES[0].fov, near: 0.1, far: 900 }}
+          onCreated={onCreated}
+        >
+          <color attach="background" args={['#0a0b0d']} />
+          <fog attach="fog" args={['#0a0b0d', 40, 300]} />
+          <CameraRig onProgress={onProgress} />
+          {live.map((s) => {
+            const local = (progress - s.range[0]) / (s.range[1] - s.range[0])
+            const Scene = s.component
+            return (
+              <Scene key={s.id} local={Math.max(0, Math.min(1, local))} progress={progress} />
+            )
+          })}
+        </Canvas>
+      </div>
 
-      <Footer />
+      {lifted && <Overlay progress={progress} />}
+
+      {/* The scroll track: one viewport per unit of scene weight. */}
+      <div ref={trackRef} className="track" style={{ height: `${heightVh}svh` }}>
+        {SCENES.map((s) => (
+          <section
+            key={s.id}
+            id={s.id}
+            aria-label={s.label}
+            style={{ height: `${s.weight * 100}svh` }}
+          />
+        ))}
+      </div>
+
+      <span className="sr-only" aria-live="polite">
+        {current.label}
+      </span>
     </>
+  )
+}
+
+function Masthead() {
+  return (
+    <header className="masthead">
+      <span className="wordmark">
+        ben_sport<span>243</span>
+      </span>
+      <span className="masthead-meta">Kinshasa · RDC</span>
+    </header>
   )
 }
