@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
+import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei'
 import { SCENES, sceneAt } from './config/journey'
 import { useJourney, journey } from './hooks/useJourney'
 import { hasWebGL } from './three/hasWebGL'
@@ -18,6 +19,8 @@ export default function App() {
   const [progress, setProgress] = useState(0)
   const [firstFrame, setFirstFrame] = useState(false)
   const [lifted, setLifted] = useState(false)
+  // Pixel ratio ceiling, lowered when the frame budget slips.
+  const [dpr, setDpr] = useState(2)
 
   const webgl = useMemo(() => hasWebGL(), [])
   const reduced = journey.reduced
@@ -58,11 +61,19 @@ export default function App() {
 
       <div className="stage">
         <Canvas
-          dpr={[1, 2]}
+          dpr={[1, dpr]}
           gl={{ antialias: true, powerPreference: 'high-performance' }}
           camera={{ position: [0, 92, 130], fov: SCENES[0].fov, near: 0.1, far: 900 }}
           onCreated={onCreated}
         >
+          {/* Hold 60 fps on a mid-range laptop by giving up resolution before
+              giving up frames: the monitor lowers the ceiling under load and
+              raises it again once there is headroom. */}
+          <PerformanceMonitor
+            onDecline={() => setDpr((d) => Math.max(1, d - 0.5))}
+            onIncline={() => setDpr((d) => Math.min(2, d + 0.5))}
+          />
+          <AdaptiveDpr pixelated />
           <color attach="background" args={['#0a0b0d']} />
           <fog attach="fog" args={['#0a0b0d', 40, 300]} />
           <CameraRig onProgress={onProgress} />

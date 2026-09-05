@@ -60,11 +60,12 @@ le compteur et la chorégraphie s'ajustent tout seuls.
 
 ## Performance et accessibilité
 
-- Le bundle Three.js est chargé en `lazy` et monté seulement quand la section
-  entre dans le viewport (IntersectionObserver) — il n'est jamais téléchargé
-  sur mobile.
-- Perte de contexte WebGL : la section bascule automatiquement sur une image
-  fixe plutôt que d'afficher un canvas vide.
+- Le plafond de pixel ratio descend sous charge et remonte quand il y a de la
+  marge (`PerformanceMonitor` + `AdaptiveDpr`) : on cède de la résolution
+  avant de céder des images.
+- Une scène n'est montée que tant que la caméra est dans ses parages ; elle se
+  décharge une fois dépassée, jamais avant.
+- Absence de WebGL : repli sur les six chapitres en texte lisible dans le DOM.
 - `prefers-reduced-motion` désactive le smooth scroll, le curseur personnalisé,
   le scroll horizontal, la 3D et tous les reveals.
 - Images en `loading="lazy"`, vidéos mises en pause hors écran, posters en
