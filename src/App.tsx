@@ -8,6 +8,11 @@ import Overlay from './components/Overlay'
 import Loader from './components/Loader'
 import NoWebGL from './components/NoWebGL'
 
+/** Grace band around a scene's range: unload distance and cross-fade window. */
+const MARGIN = 0.045
+
+const smoothstep = (t: number) => t * t * (3 - 2 * t)
+
 export default function App() {
   const { trackRef, heightVh } = useJourney()
   const [progress, setProgress] = useState(0)
@@ -21,9 +26,10 @@ export default function App() {
   const onCreated = useCallback(() => setFirstFrame(true), [])
 
   // Only the scenes near the camera stay mounted; the rest unload once the
-  // camera has left them behind, never before.
+  // camera has left them behind, never before. MARGIN is that grace band, and
+  // it doubles as the cross-fade window for each scene's own lighting.
   const live = SCENES.filter(
-    (s) => progress >= s.range[0] - 0.09 && progress <= s.range[1] + 0.09,
+    (s) => progress >= s.range[0] - MARGIN && progress <= s.range[1] + MARGIN,
   )
   const { scene: current } = sceneAt(progress)
 
@@ -61,10 +67,24 @@ export default function App() {
           <fog attach="fog" args={['#0a0b0d', 40, 300]} />
           <CameraRig onProgress={onProgress} />
           {live.map((s) => {
-            const local = (progress - s.range[0]) / (s.range[1] - s.range[0])
+            const span = s.range[1] - s.range[0]
+            const local = (progress - s.range[0]) / span
+            // 1 inside the scene, easing to 0 across the margin either side.
+            const outside =
+              progress < s.range[0]
+                ? (s.range[0] - progress) / MARGIN
+                : progress > s.range[1]
+                  ? (progress - s.range[1]) / MARGIN
+                  : 0
+            const presence = smoothstep(1 - Math.min(1, outside))
             const Scene = s.component
             return (
-              <Scene key={s.id} local={Math.max(0, Math.min(1, local))} progress={progress} />
+              <Scene
+                key={s.id}
+                local={Math.max(0, Math.min(1, local))}
+                progress={progress}
+                presence={presence}
+              />
             )
           })}
         </Canvas>

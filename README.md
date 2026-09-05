@@ -35,10 +35,12 @@ npm run lint      # oxlint
 ```
 src/
   animations/   gsap.ts (plugins, splitLines) · reveal.ts (helpers de reveal)
-  components/   Nav · Cursor · Preloader · Marquee · RevealText
-                Magnetic · Wordmark
-                three/FabricScene.tsx  (canvas + shader du tissu)
-  hooks/        useSmoothScroll · useMediaQuery
+  config/       journey.ts   source de vérité unique (scènes, rail, copie)
+  components/   Overlay · Loader · NoWebGL
+  hooks/        useJourney   scroll → progression amortie, clavier
+  three/        CameraRig    la caméra unique et ses deux courbes
+                shared.ts    géométries et matériaux mutualisés
+                scenes/      Ciel · Tribunes · Terrain · Atelier · Maille · Collection
   sections/     Journey.tsx  (la scène cinématique et ses chapitres)
                 Services · Footer
   data/site.ts  contenu éditable (chapitres, services, réseaux, nav)

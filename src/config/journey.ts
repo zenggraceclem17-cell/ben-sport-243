@@ -1,5 +1,10 @@
 import type { ComponentType } from 'react'
-import Placeholder from '../three/scenes/Placeholder'
+import Ciel from '../three/scenes/Ciel'
+import Tribunes from '../three/scenes/Tribunes'
+import Terrain from '../three/scenes/Terrain'
+import Atelier from '../three/scenes/Atelier'
+import Maille from '../three/scenes/Maille'
+import Collection from '../three/scenes/Collection'
 
 export type Vec3 = [number, number, number]
 
@@ -13,6 +18,12 @@ export type SceneProps = {
   local: number
   /** Global journey progress, for effects that need absolute position. */
   progress: number
+  /**
+   * 1 while the camera is inside this scene, easing to 0 across the margin
+   * either side. Scenes scale their own lights by it, which is what makes the
+   * lighting cross-fade rather than switch at a hand-over.
+   */
+  presence: number
 }
 
 /** What an author writes when adding a scene. */
@@ -60,7 +71,7 @@ const INPUT: SceneInput[] = [
       { position: [8, 74, 74], lookAt: [0, 44, -10] },
       { position: [4, 56, 26], lookAt: [0, 30, -60] },
     ],
-    component: Placeholder,
+    component: Ciel,
   },
   {
     id: 'tribunes',
@@ -73,7 +84,7 @@ const INPUT: SceneInput[] = [
       { position: [-14, 34, -12], lookAt: [6, 18, -70] },
       { position: [-6, 18, -48], lookAt: [2, 8, -110] },
     ],
-    component: Placeholder,
+    component: Tribunes,
   },
   {
     id: 'terrain',
@@ -86,7 +97,7 @@ const INPUT: SceneInput[] = [
       { position: [2, 4.2, -86], lookAt: [-2, 2.6, -140] },
       { position: [-2, 2.8, -124], lookAt: [0, 3.4, -178] },
     ],
-    component: Placeholder,
+    component: Terrain,
   },
   {
     id: 'atelier',
@@ -99,7 +110,7 @@ const INPUT: SceneInput[] = [
       { position: [0.6, 3.2, -166], lookAt: [-1.2, 3.0, -206] },
       { position: [-0.8, 2.6, -196], lookAt: [0, 2.4, -232] },
     ],
-    component: Placeholder,
+    component: Atelier,
   },
   {
     id: 'maille',
@@ -112,7 +123,7 @@ const INPUT: SceneInput[] = [
       { position: [0, 2.1, -224], lookAt: [0, 2.0, -252] },
       { position: [0, 1.94, -244], lookAt: [0, 1.9, -268] },
     ],
-    component: Placeholder,
+    component: Maille,
   },
   {
     id: 'collection',
@@ -125,7 +136,7 @@ const INPUT: SceneInput[] = [
       { position: [6, 3.6, -276], lookAt: [-4, 2.6, -304] },
       { position: [-2, 4.4, -312], lookAt: [0, 3.0, -352] },
     ],
-    component: Placeholder,
+    component: Collection,
   },
 ]
 
