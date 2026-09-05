@@ -49,6 +49,39 @@ public/
   fonts/        woff2 auto-hébergés
 ```
 
+## Réutiliser ce site comme modèle
+
+Deux fichiers suffisent pour repointer le site sur une autre marque ou un autre
+univers. Rien d'autre dans `src/` ne nomme le projet.
+
+**`src/config/brand.ts`** — le nom, la ville, le titre d'onglet.
+
+**`src/config/journey.ts`** — le voyage lui-même. Chaque entrée de `SCENES`
+décrit un chapitre :
+
+```ts
+{
+  id: 'atelier',              // ancre URL
+  label: 'Atelier',           // titre de l'overlay, capitale initiale seulement
+  lines: ['…', '…'],          // les deux lignes sous le filet
+  fov: 44,                    // focale : large en extérieur, longue en macro
+  weight: 1,                  // longueur de scroll relative
+  cameraKeyframes: [ … ],     // position + lookAt, en reprenant la dernière
+                              // keyframe de la scène précédente
+  component: Atelier,         // le composant R3F de la scène
+}
+```
+
+Ajouter, retirer ou réordonner un chapitre = éditer ce seul tableau. Les plages
+de progression, le rail de caméra, l'overlay, le compteur et la longueur totale
+de la page en sont tous dérivés.
+
+Pour un tout autre univers, remplacez les composants de `src/three/scenes/`.
+Le contrat d'une scène tient en trois valeurs reçues en props : `local` (0 → 1
+dans son propre chapitre), `progress` (position globale) et `presence` (1 au
+centre du chapitre, 0 au-delà de la marge — c'est elle qui doit multiplier
+l'intensité des lumières pour que l'éclairage se fonde au passage).
+
 ## Modifier le contenu
 
 Les chapitres (surtitre, titre, texte, image, cadrage, teinte), les services,

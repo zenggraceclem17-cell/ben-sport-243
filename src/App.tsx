@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei'
 import { SCENES, sceneAt } from './config/journey'
+import { BRAND } from './config/brand'
 import { useJourney, journey } from './hooks/useJourney'
 import { hasWebGL } from './three/hasWebGL'
 import CameraRig from './three/CameraRig'
@@ -126,9 +127,10 @@ function Masthead() {
   return (
     <header className="masthead">
       <span className="wordmark">
-        ben_sport<span>243</span>
+        {BRAND.name}
+        <span>{BRAND.suffix}</span>
       </span>
-      <span className="masthead-meta">Kinshasa · RDC</span>
+      <span className="masthead-meta">{BRAND.place}</span>
     </header>
   )
 }

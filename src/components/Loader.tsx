@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import styles from '../styles/loader.module.css'
+import { BRAND } from '../config/brand'
 
 /**
  * Real preload: the curtain lifts once fonts are resolved and the first frame
@@ -46,7 +47,8 @@ export default function Loader({ done, onHidden }: { done: boolean; onHidden: ()
   return (
     <div className={`${styles.root} ${done && pct >= 99.9 ? styles.lift : ''}`}>
       <div className={styles.mark}>
-        ben_sport<span>243</span>
+        {BRAND.name}
+        <span>{BRAND.suffix}</span>
       </div>
       <div className={styles.foot}>
         <span className={styles.rail}>
