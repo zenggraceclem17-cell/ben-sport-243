@@ -38,7 +38,7 @@ plutôt qu'une passe de post-traitement sur toute l'image.
 | Animations | GSAP + ScrollTrigger |
 | Smooth scroll | Lenis |
 | 3D | three.js via `@react-three/fiber` et `@react-three/drei` (shaders maison) |
-| Typographie | Archivo + Instrument Serif, auto-hébergées (`public/fonts`) |
+| Typographie | Archivo + Instrument Serif, auto-hébergées (`src/fonts`) |
 
 ## Commandes
 
@@ -64,10 +64,17 @@ src/
                 hasWebGL.ts  détection du contexte
                 scenes/      Ciel · Tribunes · Terrain · Atelier · Maille · Collection
   styles/       global.css + modules CSS de l'overlay et du loader
+  fonts/        woff2 auto-hébergés (sous src/, pas public/ : voir ci-dessous)
 public/
-  fonts/        woff2 auto-hébergés
   favicon.svg
 ```
+
+Les polices vivent sous `src/` pour que les `url()` de `@font-face` soient
+relatives : Vite les résout au build, les hashe et écrit une URL qui porte la
+base de déploiement. Un `/fonts/…` absolu traverserait le build intact et
+renverrait 404 ailleurs qu'à la racine d'un domaine. `base: './'` dans
+`vite.config.ts` relève de la même logique : le build tourne à la racine comme
+sous un sous-chemin (GitHub Pages projet).
 
 ## Réutiliser ce site comme modèle
 
